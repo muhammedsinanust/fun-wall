@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Fun Wall</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: auto;
+    }
+
+    form {
+      margin-bottom: 20px;
+    }
+
+    input, select, textarea, button {
+      display: block;
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+    }
+
+    .card {
+      border: 1px solid #ddd;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🎈 Fun Wall</h1>
+
+  <p id="apiStatus"></p>
+
+  <form id="funForm">
+    <input type="text" id="name" placeholder="Your name" required />
+
+    <textarea id="message" placeholder="Your fun message" required></textarea>
+
+    <select id="mood" required>
+      <option value="">Select mood</option>
+      <option value="Happy">Happy 😊</option>
+      <option value="Excited">Excited 🤩</option>
+      <option value="Chill">Chill 😎</option>
+      <option value="Funny">Funny 😂</option>
+    </select>
+
+    <button type="submit">Post to wall</button>
+  </form>
+
+  <h2>Messages</h2>
+  <div id="messages"></div>
+
+<script>
+const API = "http://localhost:3000/api";
+
+async function loadHello() {
+  const res = await fetch(API + "/hello");
+  const data = await res.json();
+  document.getElementById("apiStatus").innerText = data.message;
+}
+
+async function loadMessages() {
+  const res = await fetch(API + "/messages");
+  const data = await res.json();
+
+  const container = document.getElementById("messages");
+  container.innerHTML = "";
+
+  data.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <strong>${item.name}</strong> (${item.mood})<br/>
+      ${item.message}
+    `;
+    container.appendChild(div);
+  });
+}
+
+document.getElementById("funForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const body = {
+    name: document.getElementById("name").value,
+    message: document.getElementById("message").value,
+    mood: document.getElementById("mood").value
+  };
+
+  await fetch(API + "/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+
+  e.target.reset();
+  loadMessages();
+});
+
+loadHello();
+loadMessages();
+</script>
+
+</body>
+</html>
